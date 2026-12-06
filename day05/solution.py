@@ -23,14 +23,16 @@ def replaces(command_a, command_b, screen):
 def octal(screen):
     octal = ""
     rest = 0
-    first = screen // 512 #0
-    rest = screen % 512 #123
+    zeroth = screen //4096 #0
+    rest = screen % 4096 #123
+    first = rest // 512 #0
+    rest = rest % 512 #123
     second = rest // 64 #1
     rest = rest % 64 #59
     third = rest // 8 
     rest = rest % 8
 
-    octal = str(first) + str(second) + str(third) + str(rest)
+    octal = str(zeroth) + str(first) + str(second) + str(third) + str(rest)
     octal = int(octal)
 
     return octal
@@ -52,16 +54,20 @@ def press(button, screen):
 
 
 def find_reachable(layout: list) -> list:
-    reach = [[0], [0], [0], [0], [0], [0], [0], [0], [0], [0], [0]]
-
-    for i in range(3):
+    reach = [[0]]
+    i = 0
+    while True:
+        reach.append([0])
         for screen in reach[i]:
             for button in layout:
                 number = press(button, screen)
                 if number not in reach[i+1]:
                     reach[i+1].append(number)
+        
+        if len(reach[i+1]) == len(reach[i]):
+            return reach[i+1]
+        i += 1
 
-    return reach[3]
 
 
 if __name__ == "__main__":
